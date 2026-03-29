@@ -1,0 +1,113 @@
+{
+  "projectType": "saas",
+  "projectName": "Signal Android",
+  "projectDescription": "Signal is a free, open-source private messenger for Android that uses end-to-end encryption for all messages, calls, and media.",
+  "theme": "almond",
+  "primaryColor": "#313bf7",
+  "lightColor": "#94a4e5",
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/installation",
+              "getting-started/registration",
+              "getting-started/linked-devices"
+            ]
+          },
+          {
+            "group": "Messaging",
+            "pages": [
+              "messaging/conversations",
+              "messaging/groups",
+              "messaging/media-and-attachments",
+              "messaging/stories"
+            ]
+          },
+          {
+            "group": "Calls",
+            "pages": [
+              "calls/voice-and-video",
+              "calls/call-links"
+            ]
+          },
+          {
+            "group": "Privacy & Security",
+            "pages": [
+              "security/encryption-overview",
+              "security/privacy-settings",
+              "security/screen-lock-and-pin",
+              "security/phone-number-privacy"
+            ]
+          },
+          {
+            "group": "Account & Data",
+            "pages": [
+              "account/profile-and-username",
+              "account/backups",
+              "account/payments",
+              "account/notifications"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contributing",
+        "groups": [
+          {
+            "group": "Development",
+            "pages": [
+              "contributing/overview",
+              "contributing/building",
+              "contributing/architecture",
+              "contributing/code-style"
+            ]
+          },
+          {
+            "group": "Internals",
+            "pages": [
+              "contributing/signal-protocol",
+              "contributing/database",
+              "contributing/job-system",
+              "contributing/reproducible-builds"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "End-to-end encrypted messaging using the Signal Protocol",
+    "Encrypted voice and video calls (individual and group)",
+    "Disappearing messages with configurable timers",
+    "Sealed sender for metadata protection",
+    "Stories (ephemeral media shared with contacts)",
+    "Group messaging with admin controls and invite links",
+    "Encrypted backups to Signal's servers or local storage",
+    "Username-based contact discovery without sharing phone number",
+    "MobileCoin payments integration",
+    "Multi-device support (linked devices)",
+    "Note-to-self and scheduled messages",
+    "Stickers, reactions, and rich media attachments",
+    "Proxy support for censorship circumvention"
+  ],
+  "publicApiSurface": [
+    "org.thoughtcrime.securesms.ApplicationContext",
+    "org.thoughtcrime.securesms.conversation.ConversationIntents",
+    "org.thoughtcrime.securesms.database.SignalDatabase",
+    "org.thoughtcrime.securesms.keyvalue.SignalStore",
+    "org.thoughtcrime.securesms.jobmanager.JobManager",
+    "org.thoughtcrime.securesms.crypto.MasterSecret",
+    "org.thoughtcrime.securesms.groups.GroupManager",
+    "org.thoughtcrime.securesms.recipients.RecipientId",
+    "org.thoughtcrime.securesms.backup.v2.BackupRepository",
+    "org.thoughtcrime.securesms.dependencies.AppDependencies",
+    "org.thoughtcrime.securesms.registration",
+    "org.thoughtcrime.securesms.payments.Wallet"
+  ]
+}

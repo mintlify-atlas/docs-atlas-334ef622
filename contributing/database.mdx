@@ -1,0 +1,216 @@
+---
+title: 'Database internals'
+description: 'How SignalDatabase is structured, how SQLCipher encryption works, the key tables, migrations, the observer pattern, and backup/export.'
+---
+
+All persistent application data lives in a single SQLCipher-encrypted SQLite database named `signal.db`. `SignalDatabase` is the central facade that owns every table object and provides the only entry points for reading and writing data.
+
+## SignalDatabase
+
+`SignalDatabase` extends `net.zetetic.database.sqlcipher.SQLiteOpenHelper` and holds a property for each table:
+
+```kotlin
+// database/SignalDatabase.kt
+open class SignalDatabase(
+  private val context: Application,
+  databaseSecret: DatabaseSecret,
+  attachmentSecret: AttachmentSecret,
+  name: String = DATABASE_NAME
+) : SQLiteOpenHelper(
+  context, name, databaseSecret.asString(), null,
+  SignalDatabaseMigrations.DATABASE_VERSION,
+  0,
+  SqlCipherErrorHandler(context, name),
+  SqlCipherDatabaseHook(),
+  true
+), SignalDatabaseOpenHelper {
+
+  val messageTable: MessageTable = MessageTable(context, this)
+  val recipientTable: RecipientTable = RecipientTable(context, this)
+  val threadTable: ThreadTable = ThreadTable(context, this)
+  val sessionTable: SessionTable = SessionTable(context, this)
+  val kyberPreKeyTable: KyberPreKeyTable = KyberPreKeyTable(context, this)
+  // ... (40+ tables)
+}
+```
+
+`SignalDatabase` is a singleton initialized once in `ApplicationContext`. All callers access tables through the companion object properties:
+
+```kotlin
+SignalDatabase.messages.getMessageRecord(id)
+SignalDatabase.recipients.getByE164(number)
+SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+```
+
+The `readableDatabase` and `writableDatabase` properties on the singleton are intentionally overridden to throw — callers must use `signalReadableDatabase` or `signalWritableDatabase` instead, which return a thin `SignalSQLiteDatabase` wrapper that adds transaction helpers.
+
+## SQLCipher encryption
+
+The entire `signal.db` file is encrypted at rest using SQLCipher. The encryption key is a 32-byte random secret.
+
+### Key generation and storage
+
+`DatabaseSecretProvider` generates and persists the key on first launch:
+
+```java
+// crypto/DatabaseSecretProvider.java
+private static DatabaseSecret createAndStoreDatabaseSecret(@NonNull Context context) {
+  SecureRandom random = new SecureRandom();
+  byte[]       secret = new byte[32];
+  random.nextBytes(secret);
+
+  DatabaseSecret databaseSecret = new DatabaseSecret(secret);
+
+  KeyStoreHelper.SealedData encryptedSecret = KeyStoreHelper.seal(databaseSecret.asBytes());
+  TextSecurePreferences.setDatabaseEncryptedSecret(context, encryptedSecret.serialize());
+
+  return databaseSecret;
+}
+```
+
+The 32-byte secret is sealed using the Android Keystore (via `KeyStoreHelper`) and stored as a Base64 string in shared preferences. On subsequent launches, the sealed value is loaded from preferences and unsealed with the Keystore.
+
+<Note>
+The secret is cached in memory as a `volatile` singleton after first access to avoid repeated Keystore round-trips, which can be slow.
+</Note>
+
+`DatabaseSecret.asString()` hex-encodes the bytes. This string is passed directly to `SQLiteOpenHelper` as the SQLCipher passphrase, which SQLCipher uses to derive the actual AES-256 encryption key via PBKDF2.
+
+## Key tables
+
+<AccordionGroup>
+  <Accordion title="MessageTable">
+    Stores all messages: SMS, MMS, and Signal Protocol encrypted messages. A message is associated with a thread via `thread_id` and a recipient via `to_recipient_id` / `from_recipient_id`. The `type` column (see `MessageTypes.java`) encodes the message class — incoming, outgoing, missed call, key exchange, etc. — as a bitmask.
+
+    Full-text search is provided by an FTS5 shadow table managed by `SearchTable`, kept in sync with messages via SQL triggers defined in `MessageSendLogTables.CREATE_TRIGGERS`.
+  </Accordion>
+
+  <Accordion title="RecipientTable">
+    Stores every known contact, group, or distribution list the user has interacted with. Each row has a stable `_id` (a `RecipientId`) that is used as a foreign key throughout the rest of the schema. Key columns include `service_id` (the Signal ACI or PNI), `e164` (phone number), `profile_key`, `profile_name`, `sealed_sender_mode`, and `storage_id` for sync with Signal's storage service.
+  </Accordion>
+
+  <Accordion title="ThreadTable">
+    One row per conversation. Caches denormalized read/unread counts, the snippet of the most recent message, and the thread's sort order for the conversation list. Updates to `MessageTable` propagate to `ThreadTable` through explicit calls in the data layer (not via database triggers).
+  </Accordion>
+
+  <Accordion title="AttachmentTable">
+    Tracks every attachment associated with a message. Each row stores metadata (MIME type, size, dimensions) and file pointers. Attachment bodies are stored as encrypted files on disk, not inline in the database; the `AttachmentSecret` (distinct from the `DatabaseSecret`) is used for file-level encryption. `StickerTable` uses the same `AttachmentSecret`.
+  </Accordion>
+
+  <Accordion title="GroupTable">
+    Stores group metadata: group ID, title, avatar, membership revision, and the serialized `DecryptedGroup` protobuf from the group state. Group membership is stored in a separate `group_membership` table (created by `GroupTable.CREATE_TABLES`).
+  </Accordion>
+
+  <Accordion title="SessionTable">
+    Persists Signal Protocol session records (see [The Signal Protocol](/contributing/signal-protocol)). Each row stores a serialized `SessionRecord` blob keyed by `(account_id, address, device)`.
+
+    ```kotlin
+    const val CREATE_TABLE = """
+      CREATE TABLE $TABLE_NAME (
+        $ID         INTEGER PRIMARY KEY AUTOINCREMENT,
+        $ACCOUNT_ID TEXT NOT NULL,
+        $ADDRESS    TEXT NOT NULL,
+        $DEVICE     INTEGER NOT NULL,
+        $RECORD     BLOB NOT NULL,
+        UNIQUE($ACCOUNT_ID, $ADDRESS, $DEVICE)
+      )
+    """
+    ```
+  </Accordion>
+</AccordionGroup>
+
+Other notable tables include `KyberPreKeyTable`, `OneTimePreKeyTable`, `SignedPreKeyTable`, `SenderKeyTable`, `SenderKeySharedTable`, `IdentityTable`, `CallTable`, `CallLinkTable`, `PaymentTable`, `NotificationProfileTables`, `DistributionListTables`, and `ChatFolderTables`.
+
+## Migrations
+
+Schema changes are implemented as versioned migrations managed by `SignalDatabaseMigrations`. Each migration is a class in `database/helpers/migration/` that implements `SignalDatabaseMigration`:
+
+```kotlin
+// database/helpers/SignalDatabaseMigrations.kt
+const val DATABASE_VERSION = 313  // incremented with each migration
+
+fun migrate(context: Application, db: SignalSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+  // Each migration runs in its own transaction via the migration object
+}
+```
+
+Migrations are named with a version prefix: `V149_LegacyMigrations`, `V194_KyberPreKeyMigration`, `V199_AddThreadActiveColumn`, and so on. This naming makes it easy to trace when a schema change was introduced.
+
+`SignalDatabase.onUpgrade()` disables foreign-key enforcement during the upgrade to avoid constraint violations from reordering, then re-enables it afterwards:
+
+```kotlin
+override fun onUpgrade(db: ..., oldVersion: Int, newVersion: Int) {
+  db.endTransaction()  // end the outer transaction started by SQLiteOpenHelper
+  db.setForeignKeyConstraintsEnabled(false)
+  try {
+    SignalDatabaseMigrations.migrate(context, SignalSQLiteDatabase(db), oldVersion, newVersion)
+  } finally {
+    db.setForeignKeyConstraintsEnabled(true)
+    db.beginTransaction()  // re-open the transaction expected by the caller
+  }
+  SignalDatabaseMigrations.migratePostTransaction(context, oldVersion)
+}
+```
+
+<Warning>
+When writing a migration, never reference table or column name constants from the live table classes. Those constants can change in future refactors. Copy the relevant string literals directly into the migration class so that the migration is a snapshot of the schema at a specific version.
+</Warning>
+
+### Adding a migration
+
+<Steps>
+  <Step title="Increment DATABASE_VERSION">
+    Bump `DATABASE_VERSION` in `SignalDatabaseMigrations.kt` by one.
+  </Step>
+  <Step title="Create a migration class">
+    Add a new file in `database/helpers/migration/` named `V<version>_<DescriptiveName>.kt`. Implement the `SignalDatabaseMigration` interface with a single `migrate(context, db)` method.
+  </Step>
+  <Step title="Register the migration">
+    Add your class to the `when (oldVersion)` dispatch block in `SignalDatabaseMigrations.migrate()`.
+  </Step>
+  <Step title="Update CREATE_TABLE / CREATE_INDEXES">
+    If the migration adds a column or table, update the corresponding `CREATE_TABLE` constant in the table class so that fresh installs get the correct schema.
+  </Step>
+</Steps>
+
+## Database observer pattern
+
+`DatabaseObserver` provides a pub/sub mechanism so the UI layer can react to database changes without polling. It is available via `AppDependencies.getDatabaseObserver()`.
+
+Observers are registered per event type — conversation-level, message-level, attachment-level, and so on:
+
+```java
+// database/DatabaseObserver.java
+private static final String KEY_CONVERSATION       = "Conversation:";
+private static final String KEY_MESSAGE_UPDATE     = "MessageUpdate:";
+private static final String KEY_CONVERSATION_LIST  = "ConversationList";
+private static final String KEY_ATTACHMENTS        = "Attachments";
+// ...
+```
+
+After a write, the data layer calls the appropriate notify method (e.g., `notifyConversationListeners(threadId)`). All notifications are dispatched on a dedicated `SerialExecutor` to keep UI callbacks off the database write thread.
+
+`RxDatabaseObserver` wraps `DatabaseObserver` as RxJava `Observable` streams for use in ViewModels. The coroutine-friendly `ObservableContent` provides a `Flow`-based alternative.
+
+## Backup and export
+
+`XmlBackup` in the `database/` directory implements Signal's backup format (a length-prefixed protobuf stream, AES-256 encrypted with a key derived from the user's 30-digit backup passphrase via HKDF). The backup format includes messages, threads, recipients, stickers, and attachment metadata (though not attachment bodies by default).
+
+After restoring a backup, `SignalDatabase.runPostBackupRestoreTasks()` runs the full migration chain against the restored database, prunes stale data, and resets the FTS index:
+
+```kotlin
+fun runPostBackupRestoreTasks(database: SQLiteDatabase) {
+  synchronized(SignalDatabase::class.java) {
+    instance!!.onUpgrade(database, database.version, -1)
+    instance!!.markCurrent(database)
+    instance!!.messageTable.deleteAbandonedMessages()
+    instance!!.searchTable.fullyResetTables(useTransaction = false)
+    // job_spec, constraint_spec, and dependency_spec tables are dropped
+    // so pending jobs from the backup do not re-run
+  }
+}
+```
+
+<Tip>
+The job-related tables (`job_spec`, `constraint_spec`, `dependency_spec`) are explicitly dropped after a restore. This prevents stale or partially-completed jobs from the backed-up state from running on the restored device.
+</Tip>

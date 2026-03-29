@@ -1,0 +1,158 @@
+---
+title: "Call links"
+description: "Create shareable links that let anyone join a Signal call, configure access controls, and manage your call links from the Calls tab."
+---
+
+A call link is a reusable URL that opens a Signal call. Unlike a group call tied to an existing group conversation, a call link creates a standalone ad-hoc meeting room. You share the link through any channel — Signal, email, a calendar invite — and anyone who taps it can join the call on Signal.
+
+Call links are stored in the **Calls** tab alongside your call history. You keep admin privileges for any link you create, which lets you control the name, access restrictions, and participant approval at any time.
+
+## Creating a call link
+
+<Steps>
+  <Step title="Open the Calls tab">
+    Tap **Calls** in the bottom navigation bar.
+  </Step>
+  <Step title="Tap the compose icon">
+    Tap the pencil or compose icon at the top of the Calls tab to open the new call sheet.
+  </Step>
+  <Step title="Choose Create a call link">
+    In the bottom sheet that appears, tap **Create a call link**. Signal generates a unique link and root key for the room.
+  </Step>
+  <Step title="Configure the link (optional)">
+    Before sharing, you can set a name and toggle admin approval. See [Configuring call link settings](#configuring-call-link-settings) below.
+  </Step>
+  <Step title="Share or save">
+    Tap **Share link via Signal**, **Copy link**, or **Share link** to send the URL, or tap **Done** to save the link for later.
+  </Step>
+</Steps>
+
+<Note>
+  The link is not committed to Signal's servers until you first share or join it. Tapping **Done** without sharing or joining commits the link so it is saved to your account.
+</Note>
+
+## Configuring call link settings
+
+When you create a call link — or when you open an existing one you administer — you can adjust two settings:
+
+### Call name
+
+By default, a new call link has no name. Tap **Add call name** (or **Edit call name** for an existing link) to set a display name. This name appears in the call room and in the Calls tab for anyone who has joined.
+
+### Admin approval
+
+The **Require admin approval** toggle controls how participants enter the call.
+
+| Setting | Behavior |
+|---|---|
+| **Off** (default) | Anyone with the link joins immediately. Restrictions are set to `NONE`. |
+| **On** | Participants enter a waiting state and must be approved by an admin before joining. Restrictions are set to `ADMIN_APPROVAL`. |
+
+<Tip>
+  Enable admin approval for meetings where you want to control exactly who enters — for example, a team call where the link may have been shared broadly.
+</Tip>
+
+## Sharing a call link
+
+From the call link creation sheet or the call link details screen, you have three share options:
+
+<CardGroup cols={3}>
+  <Card title="Share via Signal" icon="forward">
+    Opens Signal's share sheet so you can send the link as a message to a contact or group.
+  </Card>
+  <Card title="Copy link" icon="copy">
+    Copies the URL (`https://signal.link/call/#key=…`) to your clipboard. Paste it anywhere.
+  </Card>
+  <Card title="Share link" icon="share">
+    Opens Android's system share sheet to send the link through any app on your device.
+  </Card>
+</CardGroup>
+
+The shareable URL format is `https://signal.link/call/#key=<root-key>`. Anyone who receives this URL and has Signal installed can tap it to join.
+
+## Joining a call via link
+
+<Steps>
+  <Step title="Tap the link">
+    Tap a `signal.link/call` URL in any app. Signal opens and shows a preview of the call room including its name (if one has been set).
+  </Step>
+  <Step title="Review and join">
+    Tap **Join** on the call preview screen to enter the room.
+  </Step>
+  <Step title="Wait for approval (if required)">
+    If the admin has enabled **Require admin approval**, you enter a waiting room. The admin sees a notification and must approve your entry before you can participate.
+  </Step>
+</Steps>
+
+<Note>
+  If you receive a call link from someone outside your contacts, Signal may warn you before opening the link. Review the URL before proceeding.
+</Note>
+
+## Managing your call links
+
+All call links you have created appear in the **Calls** tab alongside your call history. Links show a distinct icon and display the call name (or a placeholder if unnamed).
+
+### Viewing and editing a call link
+
+Tap a call link row in the Calls tab to open its details screen. From there you can:
+
+- Edit the call name
+- Toggle admin approval
+- Share or copy the link
+- Join the call
+- Delete the link
+
+### Editing the call name
+
+On the call link details screen, tap **Edit call name**, enter a new name, and confirm. The updated name syncs to Signal's servers so participants see it immediately.
+
+### Deleting a call link
+
+<Steps>
+  <Step title="Open the call link details">
+    Tap the call link row in the Calls tab.
+  </Step>
+  <Step title="Tap Delete call link">
+    Scroll to the bottom of the details screen and tap **Delete call link** (shown with a trash icon).
+  </Step>
+  <Step title="Confirm deletion">
+    Tap **Delete** in the confirmation dialog. The link is immediately revoked — anyone who tries to join using the old URL will find it no longer works.
+  </Step>
+</Steps>
+
+<Warning>
+  Deleting a call link is permanent. The URL stops working for all participants, including people who have saved it. You cannot recover a deleted link.
+</Warning>
+
+You can also delete a link from the Calls tab without opening the details screen by long-pressing the row and selecting **Delete** from the context menu.
+
+## Admin controls during a call
+
+When you join a call you created (or any call where you hold admin credentials), additional controls are available to manage participants.
+
+### Approving participants
+
+If **Require admin approval** is enabled, a notification appears when someone is waiting to join. Tap the participant request to approve or deny their entry.
+
+### Removing participants
+
+During the call, open the participant list and tap a participant's name to access moderation options. You can remove a participant from the call. Removed participants see the call end on their device; they can attempt to rejoin if they still have the link, but you can deny re-entry through the approval flow.
+
+<Note>
+  Admin credentials are stored locally in the `admin_key` field of the call link record. If you lose access to the device where you created the link, you lose admin controls for that link.
+</Note>
+
+## Call link call history
+
+When participants join a call via link, the call is recorded in the Calls tab as an **ad-hoc call** (`AD_HOC_CALL` type). These entries show the call link name, direction, and timestamp. The call log distinguishes ad-hoc calls from regular 1:1 and group calls.
+
+If you delete a call link, any associated call history entries are also marked for deletion and removed from the log.
+
+<CardGroup cols={2}>
+  <Card title="Voice and video calls" icon="phone" href="/calls/voice-and-video">
+    Learn about 1:1 and group calls, in-call controls, and call encryption.
+  </Card>
+  <Card title="Encryption overview" icon="lock" href="/security/encryption-overview">
+    How Signal's end-to-end encryption protects call content.
+  </Card>
+</CardGroup>

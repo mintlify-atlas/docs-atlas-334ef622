@@ -1,0 +1,94 @@
+---
+title: "Profile & username"
+description: "Edit your display name, profile photo, and about text. Create and manage a Signal username so contacts can find you without sharing your phone number."
+---
+
+Your Signal profile contains your display name, photo, and a short about blurb. This information is end-to-end encrypted and shared only with your contacts and anyone you message — Signal itself cannot read it.
+
+## Edit your profile
+
+<Steps>
+  <Step title="Open profile settings">
+    Tap your avatar in the top-left corner of the chat list, or go to **Settings** and tap your name at the top of the screen.
+  </Step>
+  <Step title="Edit your name">
+    Tap **Edit** (pencil icon) next to your name. Signal stores your name as a given name and a family name separately. For CJKV scripts, Signal automatically displays the name in family-name-first order.
+
+    <Note>
+      Each name field has a maximum length. Signal trims input that exceeds the limit automatically, so keep your name concise.
+    </Note>
+  </Step>
+  <Step title="Change your profile photo">
+    Tap your avatar to open the photo editor. You can choose an image from your gallery, take a new photo, or select one of Signal's built-in avatar illustrations.
+  </Step>
+  <Step title="Add or update your About text">
+    Tap **About** to write a short blurb — for example, your preferred contact hours or a brief bio. This text is visible to your contacts.
+  </Step>
+  <Step title="Save changes">
+    Tap **Save**. Signal uploads your encrypted profile to its servers so your contacts can fetch it.
+  </Step>
+</Steps>
+
+## Signal username
+
+A username lets people find and contact you on Signal without knowing your phone number. Your username is formatted as `nickname.discriminator` — for example, `alex.42` — where the discriminator is a number appended automatically to make the username unique.
+
+<Info>
+  Usernames are separate from your display name. Your display name is shown in conversations with your existing contacts; your username is used by people who want to start a new conversation with you.
+</Info>
+
+### Create a username
+
+<Steps>
+  <Step title="Go to Settings">
+    Open **Settings** and tap your profile at the top of the screen, then tap **Username**.
+  </Step>
+  <Step title="Choose a nickname">
+    Enter a nickname. Nicknames must start with a letter (not a number), can contain letters, numbers, and underscores, and must meet minimum and maximum length requirements. Signal checks availability in real time as you type.
+  </Step>
+  <Step title="Optionally set a discriminator">
+    Signal assigns a discriminator automatically. If you want a specific number, tap the discriminator field and enter your preferred value. Discriminators cannot be `00`, and cannot start with `0`.
+  </Step>
+  <Step title="Confirm">
+    Tap **Save**. If the username is available, Signal reserves it for your account and generates a shareable QR code and link.
+  </Step>
+</Steps>
+
+### Change your username
+
+Open **Settings → Username → Edit**. Enter a new nickname; Signal will reserve a new username when you save. Changing your username immediately releases the old one — anyone who had your previous username link can no longer reach you through it.
+
+<Warning>
+  If you already have a username set, Signal prompts you to confirm that you understand the old username will stop working before applying the change.
+</Warning>
+
+### Delete your username
+
+Open **Settings → Username** and tap **Delete username**. Once deleted, your username and its associated QR code and link are invalidated. People who knew your username can no longer find you through it, though existing conversations are unaffected.
+
+### Share your username
+
+After setting a username, tap **Share username** to copy your link (formatted as `signal.me/#u/…`) or display your QR code. Anyone who scans or opens the link can start a conversation with you.
+
+## Profile sharing settings
+
+Signal controls who can see your profile based on how you interact with them:
+
+<AccordionGroup>
+  <Accordion title="Contacts">
+    Your Signal contacts — anyone whose number is saved on your phone — can always see your profile name and photo.
+  </Accordion>
+  <Accordion title="People you message">
+    When you send a message to someone who is not in your contacts, Signal shares your profile with them automatically so they know who they're talking to.
+  </Accordion>
+  <Accordion title="Group members">
+    When you join a group, your profile is shared with all other members of that group, even if you are not individually connected to them.
+  </Accordion>
+  <Accordion title="Note to Self">
+    Your own profile is always visible in your Note to Self conversation.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Your profile name, photo, and about text are end-to-end encrypted with a profile key. Signal's servers store an encrypted copy so your contacts can fetch your latest profile, but they cannot read the plaintext content.
+</Note>

@@ -1,0 +1,113 @@
+---
+title: "Contributing overview"
+description: "How to contribute to Signal Android — development philosophy, CLA requirements, PR guidelines, and ways to get involved."
+---
+
+Signal is an open-source project and welcomes contributions from the community. Reading this page before you start will save you time and help your work land successfully.
+
+## Development ideology
+
+The Signal team holds six principles that shape every design decision in the app. Understanding them will help you write code that fits the project.
+
+<AccordionGroup>
+  <Accordion title="The answer is not more options">
+    If you feel compelled to add a preference that is exposed to the user, it is very possible you have made a wrong turn somewhere. Simplicity is a feature.
+  </Accordion>
+  <Accordion title="The user doesn't know what a key is">
+    Minimize the points at which a user is exposed to cryptographic terminology as much as possible. Abstractions must be invisible.
+  </Accordion>
+  <Accordion title="There are no power users">
+    The idea that some users "understand" concepts better than others has proven to be, for the most part, false. If anything, so-called power users are more dangerous than the rest — avoid exposing dangerous functionality to them.
+  </Accordion>
+  <Accordion title="If it's 'like PGP,' it's wrong">
+    PGP is the guide for what not to do. Complexity, key management ceremony, and user-visible identifiers are all failure modes.
+  </Accordion>
+  <Accordion title="It's an asynchronous world">
+    Be wary of anything that is anti-asynchronous: ACKs, protocol confirmations, or any protocol-level advisory message.
+  </Accordion>
+  <Accordion title="There is no such thing as time">
+    Protocol ideas that require synchronized clocks are doomed to failure.
+  </Accordion>
+</AccordionGroup>
+
+## Finding issues to work on
+
+The GitHub issue tracker is used exclusively for bugs in the Android client — not feature requests or general discussion.
+
+<CardGroup cols={2}>
+  <Card title="Bug tracker" icon="bug" href="https://github.com/signalapp/Signal-Android/issues">
+    Search open and closed issues before filing a new one. Every open issue is tracked and read by the team.
+  </Card>
+  <Card title="Community forum" icon="comments" href="https://community.signalusers.org">
+    Feature requests, larger change proposals, and general discussion belong on the community forum.
+  </Card>
+</CardGroup>
+
+<Tip>
+  As a first-time contributor, pick a small and simple bug to fix. Most of the work goes into discovering which three lines need to change, not writing the code.
+</Tip>
+
+When searching for something to work on:
+
+- Look for issues labelled as good first candidates in the open issues list.
+- Propose larger features on the [community forum](https://community.signalusers.org) before writing any code — large changes require coordination across Android, iOS, and Desktop.
+- Check closed issues to understand what has already been tried.
+
+## Signing the CLA
+
+You must sign the Contributor License Agreement before your pull request can be merged.
+
+<Warning>
+  Pull requests from contributors who have not signed the CLA cannot be merged, regardless of code quality.
+</Warning>
+
+Sign the CLA at [signal.org/cla/](https://signal.org/cla/). This is a one-time requirement per contributor.
+
+## Pull request guidelines
+
+### Smaller is better
+
+Large pull requests are significantly less likely to be accepted. Big features often require protocol modifications and a staged rollout coordinated across millions of users on multiple platforms.
+
+<Note>
+  The Signal team is small. A focused PR with a clear scope is much easier to review and ship than a sprawling change.
+</Note>
+
+### Submit finished, well-tested PRs
+
+- Do not submit pull requests that are still a work in progress.
+- Test your changes thoroughly before opening a PR.
+- Follow the [code style guidelines](/contributing/code-style) — run `./gradlew format` before pushing.
+- One concern per pull request. Do not bundle unrelated fixes.
+
+### Be patient
+
+If your pull request follows all the guidelines above but has not been merged, the team likely has not had time to review it yet. Merging can sometimes take a while.
+
+## Ways to contribute beyond code
+
+Contributing to Signal does not require writing Kotlin or Java. There are several other valuable ways to get involved:
+
+<CardGroup cols={2}>
+  <Card title="Translations" icon="language" href="https://community.signalusers.org/c/translation-feedback/">
+    Help translate Signal into your language on the community forum's translation section.
+  </Card>
+  <Card title="Bug reports" icon="circle-exclamation" href="https://github.com/signalapp/Signal-Android/issues">
+    Write useful, reproducible bug reports. Search existing issues first to avoid duplicates.
+  </Card>
+  <Card title="Documentation" icon="book" href="https://github.com/signalapp/Signal-Android/wiki">
+    Improve the wiki, fix inaccuracies, or add missing information.
+  </Card>
+  <Card title="Donations" icon="heart" href="https://signal.org/donate/">
+    Signal is a non-profit. Donations help fund ongoing development and infrastructure.
+  </Card>
+</CardGroup>
+
+You can also help by:
+
+- Redirecting support questions to support@signal.org and the [Signal Support Center](https://support.signal.org/).
+- Redirecting non-bug discussions to the [community forum](https://community.signalusers.org).
+- Finding and marking duplicate issues.
+- Reproducing reported issues and adding troubleshooting details.
+- Testing other contributors' pull requests.
+- Sharing Signal with friends and family.
